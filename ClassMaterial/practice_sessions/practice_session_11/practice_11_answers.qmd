@@ -197,12 +197,15 @@ b) What is the explanatory variable? Is it categorical or quantitative? What is 
 c) Create side-by-side boxplots of `HangHours` for each level of `SchoolPressure`. Then find the summary statistics for each group using `mosaic::favstats(Response ~ grouping, data = my_data)`. Which group has the largest mean? Which group has the largest standard deviation?
 
 ```{r}
+#create side-by-side boxplots
+
 boxplot(HangHours ~ SchoolPressure, data = cPASeniors2019,
         main = "Hours Hanging Out with Friends by School Pressure",
         xlab = "School Pressure", ylab = "Hours per Week")
 ```
 
 ```{r}
+#summary statistics for each group
 
 mosaic::favstats(HangHours ~ SchoolPressure, data = cPASeniors2019)
 ```
@@ -266,7 +269,7 @@ $\\$
 
 Hypothesis testing can be done for more than sample means and proportions. We can also test hypotheses relating to regression parameters, like $\beta_1$, the slope, and $\beta_0$, the y-intercept. The hypotheses typically test whether the parameter is greater than zero, less than zero, or not equal to zero.
 
-$\\$
+
 
 ## Question 4: Hypothesis Testing for Regression Slope $\beta_1$
 
@@ -332,4 +335,3 @@ p_value
 5) State your conclusion.
 
 **Since our p-value is greater than 0.05, we will fail to reject the null hypothesis. We therefore do not have evidence that the number of triples a team hits is linearly associated with the number of games it wins.**
-
