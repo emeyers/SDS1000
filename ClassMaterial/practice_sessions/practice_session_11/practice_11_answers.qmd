@@ -1,1 +1,335 @@
+---
+title: "Practice Session 11 Answers"
+format: pdf
+editor: source
+editor_options: 
+  chunk_output_type: console
+---
+
+
+# Part 1: The Chi-Squared Test
+
+The Chi-Squared test is an extension of the test for proportions by allowing for more than two groups. To be clear, the Chi-Squared test is meant to assess differences when our variables are categorical. So, you will not perform a Chi-Squared test if your data is purely quantitative. These categorical variables are often measured using "counts", or the total number of observations that fall within a given category.
+
+The test statistic for a Chi-Squared test is given by the following expression:
+
+$$
+\chi^2 = \sum \frac{(\text{Observed} - \text{Expected})^2}{\text{Expected}}
+$$
+
+This test statistic follows a Chi-Squared distribution, which, like the t-distribution, depends on the degrees of freedom (df). In general, the Chi-Squared distribution is right-skewed, so we only use the right tail when calculating p-values.
+
+The main Chi-Squared test that we will consider is the Chi-Squared test for **goodness-of-fit**. For the test of goodness-of-fit, the degrees of freedom is equal to the number of categories ($k$) minus one. Hence, $df = k - 1$.
+
+$\\$
+
+
+## Question 1: Chi-Squared Test for Goodness-of-Fit
+
+Sixty people were asked whether they preferred vanilla, chocolate, or strawberry ice cream and the results are shown in the table below. Perform a chi-squared goodness-of-fit test to determine whether the flavors are equally popular.
+
+| Flavor     | Frequency |
+|------------|:---------:|
+| Vanilla    |    28     |
+| Chocolate  |    23     |
+| Strawberry |     9     |
+| TOTAL      |    60     |
+
+
+
+### 5 Steps of Hypothesis Testing for the Chi-Squared Test
+
+1. State the null and alternative hypotheses. Also state the degrees of freedom.
+
+In symbols:
+
+- $H_0: \pi_v = \pi_c = \pi_s = 1/3$
+- $H_A:$ At least one $\pi_i \neq 1/3$
+
+**The degrees of freedom are $df = 3 - 1 = 2$, or the number of categories minus one.**
+
+
+
+2. Calculate the Chi-squared test statistic using the formula above. Here are some helpful steps:
+
+
+- a) Compute the expected count for each category
+
+**The expected counts are $60 \cdot \frac{1}{3} = 20$ for each category.**
+
+- b) Subtract each expected count from its corresponding observed count, square this difference, and divide by the expected count.
+
+**Note: contributions to the Chi-Squared statistic, $(O - E)^2/E$, are shown as new columns in the table below.**
+
+| Flavor     | Observed | Expected | Contribution |
+|------------|:--------:|:--------:|:------------:|
+| Vanilla    |    28    |    20    |     3.2      |
+| Chocolate  |    23    |    20    |     0.45     |
+| Strawberry |     9    |    20    |     6.05     |
+| TOTAL      |    60    |    60    |     9.7      |
+
+- c) Add together the values you computed in step b) to obtain the Chi-Squared statistic
+
+**Adding the contributions together, we can see that the Chi-Squared statistic is equal to 9.7.**
+
+3) Visualize the null distribution using the `plot_chisqr()` function. Add a red vertical line at the observed test statistic.
+
+```{r}
+library(SDS1000)
+plot_chisq(df = 2)
+abline(v = 9.7, col = "red")
+```
+
+4) Find the p-value using the `pchisq()` function. Hint: find the function in the help page.
+
+```{r}
+pchisq(9.7, df = 2, lower.tail = FALSE)
+```
+
+**We can see that the p-value is 0.0078.**
+
+5) Make a judgment and state your conclusion.
+
+**Since our p-value is less than 0.05, we will reject the null hypothesis. We therefore have evidence that the flavors are not equally popular.**
+
+
+
+$\\$
+
+
+## Question 2: More Practice with the Chi-Squared Test
+
+Studies in genetics often involve chi-squared tests. For one gene, we expect 25% of people to have the variant *AA*, 25% to have the variant *BB*, and 50% to have the variant *AB*. Observed counts of the three variants in one sample are shown. Do these counts provide evidence that the stated proportions are not right?
+
+
+| Variant | Frequency |
+|:-------:|:---------:|
+|   AA    |    142    |
+|   BB    |    121    |
+|   AB    |    307    |
+|  Total  |    570    |
+
+
+
+### 5 Steps of Hypothesis Testing for the Chi-Squared Test
+
+1) State the null and alternative hypotheses. Also state the degrees of freedom (df).
+
+- $$H_0: \pi_{AA} = 0.25, \ \pi_{BB} = 0.25, \ \pi_{AB} = 0.50$$
+
+- $$H_A: \pi_{AA} \neq 0.25$$ or $$\pi_{BB} \neq 0.25$$ or $$\pi_{AB} \neq 0.50$$
+
+**The degrees of freedom are $df = 3 - 1 = 2$.**
+
+2) Calculate the Chi-squared test statistic using the formula above. Here are some helpful steps:
+
+- a) Compute the expected count for each category
+
+**The expected counts are:**
+
+- **AA: $570 \cdot 0.25 = 142.5$**
+- **BB: $570 \cdot 0.25 = 142.5$**
+- **AB: $570 \cdot 0.5 = 285$**
+
+- b) Subtract each expected count from its corresponding observed count, square this difference, and divide by the expected count
+
+| Variant | Observed | Expected | Contribution |
+|:-------:|:--------:|:--------:|:------------:|
+|   AA    |   142    |  142.5   |     0.00     |
+|   BB    |   121    |  142.5   |     3.24     |
+|   AB    |   307    |   285    |     1.70     |
+|  Total  |   570    |   570    |     4.94     |
+
+- c) Add together the values you computed in step b)
+
+**We see that the chi-squared test statistic is 4.94.**
+
+3) Visualize the null distribution using the `plot_chisqr()` function. Add a red vertical line at the observed test statistic.
+
+```{r}
+plot_chisq(df = 2)
+abline(v = 4.94, col = "red")
+```
+
+4) Find the p-value using the `pchisq()` function.
+
+```{r}
+pchisq(4.94, df = 2, lower.tail = FALSE)
+```
+
+**The p-value is 0.0846.**
+
+5) Make a judgment and state your conclusion.
+
+**Since our p-value is greater than 0.05, we will fail to reject the null hypothesis. We therefore do not have evidence to contradict the hypothesized proportions.**
+
+
+$\\$
+
+# Part 2: ANOVA Test for Comparing Multiple Means
+
+Similar to the Chi-Squared, the ANOVA is an extension of the test for means by allowing for more than two groups. The ANOVA procedure produces an F-statistic, which follows the aptly named F-distribution. Since larger values of the F-statistic are evidence against the null hypothesis, we only use the right tail when computing p-values. Hopefully you can see the parallels with the Chi-Squared test and distribution. The key difference between the ANOVA and Chi-Squared test is that the ANOVA compares means, so our underlying data is quantitative. Although the groups themselves are differentiated by a categorical variable, the data we work with is quantitative. This is in contrast to the Chi-Squared test, which strictly uses categorical variables and their corresponding counts.
+
+Another important feature of the F-distribution is that it has two parameters, called degrees of freedom 1 ($df_1$) and degrees of freedom 2 ($df_2$). The formula for the first is $df_1 = k - 1$, where $k$ is the number of groups. And the formula for the second is $df_2 = n - k$, where $n$ is the total sample size.
+
+$\\$
+
+## Question 3: ANOVA
+
+A survey was given to a sample of high school seniors in Pennsylvania. Two of the variables in the survey are `HangHours`, the number of hours per week spent hanging out with friends, and `SchoolPressure`, the amount of pressure felt due to schoolwork (None, Very little, Some, or A lot). The survey data can be found in the dataset `PASeniors2019` in the `Lock5Data` library. We wish to test whether the amount of school pressure felt by students is related to the mean time hanging out with friends.
+
+a) Prepare the data and clean it using `na.omit(my_dataframe)`.
+
+```{r}
+data(PASeniors2019)
+
+cPASeniors2019 <- na.omit(PASeniors2019)
+
+# Remove the empty group so it does not appear in the boxplots below
+cPASeniors2019$SchoolPressure <- factor(cPASeniors2019$SchoolPressure,
+                                        levels = c("A lot", "None", "Some", "Very little"))
+```
+
+b) What is the explanatory variable? Is it categorical or quantitative? What is the response variable? Is it categorical or quantitative?
+
+**The explanatory variable is the amount of pressure felt from schoolwork, which is categorical. The response variable is the number of hours per week hanging out with friends, which is quantitative.**
+
+c) Create side-by-side boxplots of `HangHours` for each level of `SchoolPressure`. Then find the summary statistics for each group using `mosaic::favstats(Response ~ grouping, data = my_data)`. Which group has the largest mean? Which group has the largest standard deviation?
+
+```{r}
+boxplot(HangHours ~ SchoolPressure, data = cPASeniors2019,
+        main = "Hours Hanging Out with Friends by School Pressure",
+        xlab = "School Pressure", ylab = "Hours per Week")
+```
+
+```{r}
+
+mosaic::favstats(HangHours ~ SchoolPressure, data = cPASeniors2019)
+```
+
+**The largest mean (15.77 hours per week hanging out with friends) is for the group feeling 'Very little' pressure from schoolwork, and the smallest mean (10.08 hours per week) is for the group feeling 'None'. The largest standard deviation (12.14 hours) is for the 'Some' group, so no single group has both the largest mean and the largest standard deviation.**
+
+### 5 Steps of Hypothesis Testing for ANOVA
+
+1) State the null and alternative hypotheses. Also state the degrees of freedom.
+
+$$
+\begin{aligned}
+H_0 &: \mu_1 = \mu_2 = \mu_3 = \mu_4 \\
+H_A &: \text{Some } \mu_i \neq \mu_j
+\end{aligned}
+$$
+
+**There are $k = 4$ groups, and the sample size is $n = 355$. Hence, the degrees of freedom are $df_1 = 4 - 1 = 3$ and $df_2 = 355 - 4 = 351$.**
+
+**Before running the test, we should check the conditions for ANOVA: each group should be roughly normal or have a sample size of at least 30, and the largest standard deviation should be no more than about twice the smallest.**
+
+**The ratio of the largest to the smallest standard deviation is 12.14 / 7.70 = 1.58, which is under 2, so the equal-spread condition is met. However, the 'None' group has only 12 students, and the boxplots show strong right skew with outliers near 50 hours per week, so the normality condition is questionable for that group. We should interpret the result with some caution.**
+
+2) Calculate the F-statistic using the function `aov(Response ~ grouping, data = my_data)`. Then use the `summary()` function to see the output.
+
+```{r}
+# create the ANOVA model
+anova_model <- aov(HangHours ~ SchoolPressure, data = cPASeniors2019)
+
+# summary statistics of the ANOVA model
+summary(anova_model)
+```
+
+**We see in the output that the F-statistic is 2.799.**
+
+3) Visualize the null distribution using the `plot_f()` function. Add a red vertical line at the observed F-statistic.
+
+```{r}
+plot_f(df1 = 3, df2 = 351)
+abline(v = 2.799, col = "red")
+```
+
+4) Obtain the p-value both by using the `pf()` function, and by looking at the output from the function `aov(Response ~ grouping, data = my_data)`.
+
+```{r}
+pf(2.799, df1 = 3, df2 = 351, lower.tail = FALSE)
+```
+
+**Our p-value is around 0.04. We also see this in the `Pr(>F)` column of the `aov()` output above.**
+
+5) Make a judgment and state your conclusion.
+
+**Since our p-value is less than 0.05, we will reject the null hypothesis. We have evidence of a difference in the mean number of hours per week spent hanging out with friends depending on how much pressure students feel from schoolwork. However, since the p-value is close to 0.05 and the normality condition is questionable for the smallest group, this evidence is not very strong.**
+
+
+
+$\\$
+
+
+# Part 3: Inference for Linear Regression
+
+Hypothesis testing can be done for more than sample means and proportions. We can also test hypotheses relating to regression parameters, like $\beta_1$, the slope, and $\beta_0$, the y-intercept. The hypotheses typically test whether the parameter is greater than zero, less than zero, or not equal to zero.
+
+$\\$
+
+## Question 4: Hypothesis Testing for Regression Slope $\beta_1$
+
+Do triples lead to more wins? A "triple" in baseball occurs when a batter hits a ball in play, and is able to advance three bases (i.e., make it to third base). However, triples have become less common due to improvements in defensive positioning and outfielder speed. Perform a hypothesis test to see if the number of triples a team hits is linearly associated with the number of games it wins. The data is available in the `BaseballHits2014` data set from the `Lock5Data` library.
+
+a) Create a scatterplot to visualize the relationship between `Wins` and `Triples`.
+
+```{r}
+plot(BaseballHits2014$Triples, BaseballHits2014$Wins,
+     xlab = "Number of Triples", ylab = "Number of Wins",
+     main = "Wins vs Triples in the 2014 MLB Season")
+```
+
+
+
+### 5 Steps of Hypothesis Testing for Linear Regression
+
+1) State the null and alternative hypotheses using symbols.
+
+- $H_0: \beta_1 = 0$
+- $H_A: \beta_1 \neq 0$
+
+2) Fit the regression model with `Wins` as the outcome, and `Triples` as the predictor. Extract the slope coefficient by using the `coef()` function, and selecting the second value (e.g., `coef(my_model)[[2]]`).
+
+```{r}
+triple_mod <- lm(Wins ~ Triples, data = BaseballHits2014)
+obs_beta1 <- coef(triple_mod)[[2]]
+obs_beta1
+```
+
+**The observed slope is negative: in 2014, teams that hit more triples actually won slightly fewer games. This is why we use a two-sided alternative. A one-sided test of $\beta_1 > 0$ could never find evidence when the slope points the other way.**
+
+3) Create the null distribution and visualize it.
+
+- i) Create a null distribution by using the `do_it()` function. The approach you will want to take is to fit a regression model inside the `do_it()` call (maybe call it `curr_mod`), and you will use `Wins` as the outcome, and a shuffled `Triples` as the predictor. You can shuffle the `Triples` variable using the `shuffle()` function. Extract the slope coefficient after fitting each model. Use `set.seed()` first so your results can be reproduced.
+
+```{r}
+set.seed(1000)
+
+null_dist_triples <- do_it(10000) * {
+  curr_mod <- lm(Wins ~ shuffle(Triples), data = BaseballHits2014)
+  coef(curr_mod)[[2]]
+}
+```
+
+- ii) Plot a histogram of your null distribution, and add a red vertical line at the observed slope.
+
+```{r}
+hist(null_dist_triples, main = "Null Distribution of Slope",
+     xlab = "Slope")
+abline(v = obs_beta1, col = "red")
+```
+
+4) Calculate the p-value by finding the proportion of null values that are at least as extreme as the one you observed. Since the test is two-sided and the observed slope is negative, find the proportion in the lower tail and double it.
+
+```{r}
+p_value <- 2 * ptail(obs_beta1, null_dist_triples, lower.tail = TRUE)
+p_value
+```
+
+**The p-value is `0.461`.**
+
+5) State your conclusion.
+
+**Since our p-value is greater than 0.05, we will fail to reject the null hypothesis. We therefore do not have evidence that the number of triples a team hits is linearly associated with the number of games it wins.**
 
