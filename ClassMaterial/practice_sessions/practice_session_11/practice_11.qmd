@@ -21,6 +21,7 @@ This test statistic follows a Chi-Squared distribution, which, like the t-distri
 
 The main Chi-Squared test that we will consider is the Chi-Squared test for **goodness-of-fit**. For the test of goodness-of-fit, the degrees of freedom is equal to the number of categories ($k$) minus one. Hence, $df = k - 1$.
 
+
 $\\$
 
 
@@ -88,6 +89,7 @@ Sixty people were asked whether they preferred vanilla, chocolate, or strawberry
 $\\$
 
 
+
 ## Question 2: More Practice with the Chi-Squared Test
 
 Studies in genetics often involve chi-squared tests. For one gene, we expect 25% of people to have the variant *AA*, 25% to have the variant *BB*, and 50% to have the variant *AB*. Observed counts of the three variants in one sample are shown. Do these counts provide evidence that the stated proportions are not right?
@@ -148,13 +150,19 @@ Studies in genetics often involve chi-squared tests. For one gene, we expect 25%
 
 $\\$
 
+
+
 # Part 2: ANOVA Test for Comparing Multiple Means
 
 Similar to the Chi-Squared, the ANOVA is an extension of the test for means by allowing for more than two groups. The ANOVA procedure produces an F-statistic, which follows the aptly named F-distribution. Since larger values of the F-statistic are evidence against the null hypothesis, we only use the right tail when computing p-values. Hopefully you can see the parallels with the Chi-Squared test and distribution. The key difference between the ANOVA and Chi-Squared test is that the ANOVA compares means, so our underlying data is quantitative. Although the groups themselves are differentiated by a categorical variable, the data we work with is quantitative. This is in contrast to the Chi-Squared test, which strictly uses categorical variables and their corresponding counts.
 
 Another important feature of the F-distribution is that it has two parameters, called degrees of freedom 1 ($df_1$) and degrees of freedom 2 ($df_2$). The formula for the first is $df_1 = k - 1$, where $k$ is the number of groups. And the formula for the second is $df_2 = n - k$, where $n$ is the total sample size.
 
+
+
 $\\$
+
+
 
 ## Question 3: ANOVA
 
@@ -222,6 +230,7 @@ summary(anova_model)
 
 
 $\\$
+
 
 
 # Part 3: Inference for Linear Regression
