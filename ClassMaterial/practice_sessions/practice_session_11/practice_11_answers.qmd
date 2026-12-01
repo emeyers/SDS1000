@@ -72,7 +72,7 @@ In symbols:
 
 **Adding the contributions together, we can see that the Chi-Squared statistic is equal to 9.7.**
 
-3) Visualize the null distribution using the `plot_chisqr()` function. Add a red vertical line at the observed test statistic.
+3) Visualize the null distribution using the `plot_chisq()` function. Add a red vertical line at the observed test statistic.
 
 ```{r}
 library(SDS1000)
