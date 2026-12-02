@@ -1,0 +1,374 @@
+---
+title: "Class 24 notes and code"
+format: pdf
+editor: source
+editor_options: 
+  chunk_output_type: console
+---
+
+
+
+
+
+
+
+
+# Part 1: Hypothesis test for multiple proportions using randomization methods
+
+
+A Yale professor was interested in examining whether Yale students were equally
+likely to be born in each month. To test this he gathered data on the birth
+months of 198 randomly selected Yale students. The data is loaded in the R chunk
+below.
+
+Please help him test whether the birth months are uniformly distributed across
+the 12 months of the year using randomization methods to create the null 
+distribution.
+
+
+
+$\\$
+
+
+
+Step 1: State the null and alternative hypotheses
+
+$H_0: \pi_{Jan} = \pi_{Feb} = ... = \pi_{Dec} = 1/12$
+
+$H_A:$ At least one of the monthly proportions is different from 1/12
+
+
+
+
+```{r chi_squared_test_multiple_proportions}
+
+library(SDS1000)
+
+yale_births <- read.csv("yale_birth_data.csv")
+birth_months <- yale_births$birth_month
+
+# Observed counts
+# (using factor() with levels = month.name lists the months in calendar order;
+#  table(birth_months) would list them in alphabetical order)
+observed_counts <- table(factor(birth_months, levels = month.name))
+observed_counts
+
+# Expected counts (assuming uniform distribution)
+n <- length(birth_months)
+expected_counts <- rep(1/12, 12) * n
+
+
+
+# Step 2: Calculate the chi-squared test statistic
+
+# Calculate the chi-squared test statistic
+chi_squared_stat <- sum((observed_counts - expected_counts)^2 / expected_counts)
+chi_squared_stat
+
+
+
+# Step 3: Create a null distribution using randomization methods
+
+null_dist <- do_it(10000) * {
+  
+  simulated_sample <- rroll(n, prob = rep(1/12, 12))
+  simulated_chi_squared <- sum((simulated_sample - expected_counts)^2 /
+                                 expected_counts)
+  
+}
+
+
+# Visualize the null distribution
+hist(null_dist, breaks = 30, 
+     main = "Null distribution of chi-squared statistic",
+     xlab = "Chi-squared value")
+
+abline(v = chi_squared_stat, col = "red", lwd = 2)
+
+
+
+# Step 4: Calculate the p-value
+p_value <- ptail(chi_squared_stat, null_dist, lower.tail = FALSE)
+p_value
+
+
+
+```
+
+
+
+Step 5: Make a decision
+
+
+Since our p-value (a little over 0.5; the exact value varies slightly each time
+we create the null distribution) is large, we fail to reject the null hypothesis. We do not have
+evidence that some birth months are more common than others among Yale
+students.
+
+
+
+$\\$
+
+
+
+
+
+
+# Part 2: Chi-squared test for comparing multiple proportions 
+
+Let's rerun the hypothesis test from Part 1, but this time using a parametric
+chi-squared test.
+
+Our null and alternative hypotheses are the same as in Part 1. So is the observed
+statistic we calculated earlier. So let's jump in at step 3 and start by 
+visualizing the null distribution, and then go from there...
+
+
+
+```{r chi_squared_test_multiple_proportions_parametric}
+
+
+# reminder of our chi-squared statistic
+chi_squared_stat
+                       
+
+
+# Step 3: Visualize the null distribution
+
+# check conditions are met
+expected_counts   # all at least 5, so we can use a chi-squared distribution
+
+
+# Degrees of freedom
+df <- length(observed_counts) - 1
+
+plot_chisq(df,
+           main = "Null Distribution of Chi-squared statistic",
+           xlab = "Chi-squared value",
+           ylab = "Density",
+           col = "blue")
+
+abline(v = chi_squared_stat, col = "red", lwd = 2)
+
+
+
+# Step 4: Calculate the p-value
+p_value <- pchisq(chi_squared_stat, df, lower.tail = FALSE)
+p_value
+
+```
+
+
+
+Step 5: Make a decision
+
+Since our p-value (0.52) is large, we again fail to reject the null hypothesis.
+We do not have evidence that some birth months are more common than others
+among Yale students.
+
+This p-value is very close to the p-value of a little over 0.5 that we got from
+the randomization test in Part 1. This shows that the chi-squared distribution
+is a good approximation to the randomization null distribution here (as we would
+expect, since all the expected counts are at least 5).
+
+
+
+$\\$
+
+
+
+We can see how similar the two null distributions are by plotting the
+parametric null distribution on top of the randomization null distribution
+from Part 1:
+
+
+```{r chi_squared_compare_null_distributions}
+
+
+# plot the randomization null distribution
+hist(null_dist,
+     probability = TRUE,
+     breaks = 30,
+     main = "Randomization vs. parametric null distributions",
+     xlab = "Chi-squared value")
+
+
+# plot the parametric chi-square distribution on top of it
+plot_chisq(df,
+           add = TRUE,
+           col = "blue",
+           lwd = 2)
+
+
+# add a line at the observed statistic value
+abline(v = chi_squared_stat, col = "red", lwd = 2)
+
+
+
+```
+
+
+
+
+
+
+$\\$
+
+
+
+ 
+ 
+# Part 3: One-way Analysis of Variance (ANOVA)
+
+
+A group of Hope College students wanted to see if there was an association
+between a student’s major and the time it takes to complete a small Sudoku-like
+puzzle.
+
+
+They grouped majors into four categories
+
+* Applied science (as)
+* Natural science (ns)
+* Social science  (ss)
+* Arts/humanities  (ah)
+
+Let's run an ANOVA hypothesis test to see if there is an association between a
+student's major and the time it takes to complete the puzzle.
+
+
+
+$\\$
+
+
+
+Step 1: State the null and alternative hypotheses
+
+
+
+Words:
+
+* Null hypothesis: The mean time to complete the puzzle is the same for all four groups  
+
+* Alternative hypothesis: The mean time to complete the puzzle is not the same 
+for all four groups  
+
+
+Symbols:  
+
+* $H_0: \mu_{as} = \mu_{ns} = \mu_{ss} = \mu_{ah}$   
+* $H_A$: At least one of the means is different  
+
+
+
+
+$\\$
+
+
+
+
+```{r sudoku_viz}
+
+library(SDS1000)
+
+
+# load the data
+sudoku_data <- read.table("MajorPuzzle.txt", header = TRUE)
+
+completion_times <- sudoku_data$time
+majors <- sudoku_data$major
+
+
+
+
+# Step 2: visualize the data and calculate the F-statistic
+
+boxplot(completion_times ~ majors,
+        main = "Time to complete puzzle by major",
+        xlab = "Major",
+        ylab = "Time (seconds)",
+        col = c("lightblue", "lightgreen", "lightpink", "lightyellow"))
+
+
+
+# check conditions are met
+# (the box plots show one very large time in the as group)
+
+# calculate the standard deviation separately for each group
+group_sds <- stats_by_group(completion_times, majors, sd)
+group_sds
+
+# the largest sd is more than twice the smallest sd, so the equal variance
+# condition is not met (mostly due to one as student who took 280 seconds)
+max(group_sds) / min(group_sds)
+
+
+
+# calculate the observed statistic
+
+obs_stat <- get_F_stat(completion_times, majors)
+obs_stat
+
+
+
+
+# Step 3: Visualize the null distribution
+
+df1 <- length(unique(majors)) - 1  # K - 1
+df2 <- length(completion_times) - length(unique(majors))  # N - K
+
+
+# plot the null distribution
+plot_f(df1, df2,
+       main = "Null Distribution of F-statistic",
+       xlab = "F-statistic",
+       ylab = "Density",
+       col = "blue")
+
+
+# add a red vertical line at the observed statistic
+abline(v = obs_stat, col = "red", lwd = 2)
+
+
+# Step 4: Calculate the p-value
+
+
+p_value <- pf(obs_stat, df1, df2, lower.tail = FALSE)
+p_value
+
+```
+
+
+
+
+$\\$
+
+
+Step 5: Make a decision
+
+Since the p-value (0.27) is greater than the typical cutoff of 0.05, we fail to
+reject the null hypothesis. Thus we can't conclude that the mean time to
+complete the puzzle is different for the different majors.
+
+However, the equal variance condition is not met (the largest standard
+deviation is about 2.6 times the smallest, mostly because one applied science
+student took 280 seconds), so we should be cautious about relying on the p-value
+from the F-distribution.
+
+
+
+
+
+$\\$
+
+
+
+Exercise for home: Try rerunning the analysis using randomization methods to
+create the null distribution instead of the parametric F-distribution (see the
+class 18 code if you get stuck, and use `get_F_stat()` in place of
+`get_MAD_stat()`). Do you get the same conclusion?
+
+
+
+
+
