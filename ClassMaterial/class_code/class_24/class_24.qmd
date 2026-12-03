@@ -40,8 +40,7 @@ Step 1: State the null and alternative hypotheses
 
 library(SDS1000)
 
-yale_births <- read.csv("yale_birth_data.csv")
-birth_months <- yale_births$birth_month
+load("yale_birth_data.rda")
 
 
 

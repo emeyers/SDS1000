@@ -44,13 +44,10 @@ $H_A:$ At least one of the monthly proportions is different from 1/12
 
 library(SDS1000)
 
-yale_births <- read.csv("yale_birth_data.csv")
-birth_months <- yale_births$birth_month
+load("yale_birth_data.rda")
 
 # Observed counts
-# (using factor() with levels = month.name lists the months in calendar order;
-#  table(birth_months) would list them in alphabetical order)
-observed_counts <- table(factor(birth_months, levels = month.name))
+observed_counts <- table(birth_months)
 observed_counts
 
 # Expected counts (assuming uniform distribution)
