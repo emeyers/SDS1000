@@ -6,11 +6,6 @@ editor_options:
   chunk_output_type: console
 ---
 
-```{r}
-library(Lock5Data)
-library(SDS1000)
-set.seed(1000)
-```
 
 # Part 1: Theory of Hypothesis Testing
 
@@ -98,6 +93,10 @@ Do larger countries have a higher percentage of rural land? Investigate this que
 a) First, create a scatterplot to visualize the relationship between `Area` and `PctRural`. Based on this scatterplot, do you think there is a relationship between the variables? Do you think we will be able to reject the null hypothesis?
 
 ```{r}
+library(Lock5Data)
+library(SDS1000)
+
+
 data(TenCountries)
 
 Area <- TenCountries$Area
@@ -107,6 +106,7 @@ plot(Area, PctRural,
      xlab = "Area (1000 sq. kilometers)",
      ylab = "% Rural",
      main = "Rural Land % by Area for Ten Countries")
+
 ```
 
 b) State the null and alternative hypotheses using symbols
@@ -117,71 +117,88 @@ b) State the null and alternative hypotheses using symbols
 c) Fit the regression model with `PctRural` as the outcome, and `Area` as the predictor. Extract the slope coefficient by using the `coef()` function, and selecting the second value (e.g., `coef(my_model)[2]`).
 
 ```{r}
+
 country_model <- lm(PctRural ~ Area)
 obs_country_coeffs <- coef(country_model)
 obs_country_slope <- obs_country_coeffs[2]
 obs_country_slope
+
 ```
 
 d) Create a null distribution by using the `do_it` function. The approach you will want to take is to fit a regression model inside the `do_it` call (maybe call it `curr_model`), and you will use `PctRural` as the outcome, and a shuffled `Area` as the predictor. You can shuffle the `Area` variable using the `shuffle()` function. Extract the slope coefficient after fitting each model.
 
 ```{r}
+
 null_dist_country <- do_it(10000) * {
   curr_model <- lm(PctRural ~ shuffle(Area))
   coef(curr_model)[2]
 }
+
 ```
 
 e) Plot a histogram of your null distribution, and add a red vertical line at the observed slope
 
 ```{r}
+
 hist(null_dist_country,
      xlab = "Slope (shuffled data)",
      main = "Null Distribution of Slope")
 abline(v = obs_country_slope, col = "red")
+
 ```
 
 f) Calculate the p-value by seeing the proportion of null values that are more extreme than the one you observed.
 
 ```{r}
+
 country_pval <- ptail(obs_country_slope, null_dist_country, lower.tail = FALSE)
 country_pval
+
 ```
 
 g) State your conclusion.
 
-**Since our p-value (`r round(country_pval, 3)`) is less than 0.05, we reject the null hypothesis. We therefore have evidence that countries with more area tend to have a higher percentage of rural land.**
+**Since our p-value (` 0.0164`) is less than 0.05, we reject the null hypothesis. We therefore have evidence that countries with more area tend to have a higher percentage of rural land.**
 
 h) Below is the output from the `summary()` function for the same model. A collaborator raises concerns about this analysis: she notes that the p-value for `Area` in this output disagrees with your permutation p-value. What could be causing this issue? Could there be an issue with the data set that you used?
 
 ```{r}
+
 summary(country_model)
+
 ```
-
-```{r, include = FALSE}
-country_p_two <- coef(summary(country_model))["Area", "Pr(>|t|)"]
-country_p_one <- country_p_two / 2
-```
-
-**The first thing to check is which test each p-value belongs to. The p-value that `summary()` reports (`r round(country_p_two, 4)`) is for a two-sided test ($H_A: \beta_1 \neq 0$), but our alternative is one-sided ($H_A: \beta_1 > 0$). Since the observed slope is in the direction of $H_A$, the comparable one-sided p-value is half of that: `r round(country_p_two, 4)` / 2 = `r round(country_p_one, 4)`. This accounts for most of the disagreement.**
-
-**A smaller gap remains between `r round(country_p_one, 4)` and our permutation p-value of `r round(country_pval, 3)`. The sample size here is very small ($n = 10$), so the two methods can give noticeably different answers, and neither result is very trustworthy. We should obtain a larger sample before running this analysis again.**
-
-**The p-value from `summary()` also relies on the assumption that the error terms are normally distributed with a mean of zero and a constant standard deviation $\sigma$. We don't know $\sigma$; it is estimated by the residual standard error (`r round(summary(country_model)$sigma, 2)` in this model). One way to check the normality assumption is to look at the residuals, which serve as a proxy for the true error terms. A normal quantile-quantile (QQ) plot is the standard tool: if the errors are normal, the points should fall close to the line.**
 
 ```{r}
+
+country_p_two <- coef(summary(country_model))["Area", "Pr(>|t|)"]
+country_p_one <- country_p_two / 2
+
+```
+
+**The first thing to check is which test each p-value belongs to. The p-value that `summary()` reports (`r round(0.1544)`) is for a two-sided test ($H_A: \beta_1 \neq 0$), but our alternative is one-sided ($H_A: \beta_1 > 0$). Since the observed slope is in the direction of $H_A$, the comparable one-sided p-value is half of that: `0.1054 / 2 = 0.05172` . This accounts for most of the disagreement.**
+
+**A smaller gap remains between `0.05172` and our permutation p-value of `0.0164`. The sample size here is very small ($n = 10$), so the two methods can give noticeably different answers, and neither result is very trustworthy. We should obtain a larger sample before running this analysis again.**
+
+**The p-value from `summary()` also relies on the assumption that the error terms are normally distributed with a mean of zero and a constant standard deviation $\sigma$. We don't know $\sigma$; it is estimated by the residual standard error (`11.37`) in this model). One way to check the normality assumption is to look at the residuals, which serve as a proxy for the true error terms. A normal quantile-quantile (QQ) plot is the standard tool: if the errors are normal, the points should fall close to the line.**
+
+```{r}
+
 qqnorm(country_model$residuals,
        main = "Normal QQ Plot of Residuals")
+
 qqline(country_model$residuals)
+
 ```
 
 **We could also make a histogram of the residuals:**
 
 ```{r}
+
 hist(country_model$residuals,
      xlab = "Residual",
      ylab = "Frequency",
      main = "Histogram of Residuals from Model")
+
 ```
 
 **However, with only 10 residuals, neither plot can tell us much. A sample of 10 can look quite non-normal even when the errors really are normal, and vice versa. The honest conclusion is that we can't check the normality assumption with this little data, which is another reason to be cautious about the `summary()` p-value.**
@@ -201,6 +218,7 @@ The data is available in the `StudentSurvey` dataset from the `Lock5Data` librar
 a) First, create a scatterplot to visualize the relationship between SAT math score (`MathSAT`) and `Height`.
 
 ```{r}
+
 data(StudentSurvey)
 
 StudentSurvey_clean <- na.omit(StudentSurvey[, c("MathSAT", "Height")])
@@ -212,6 +230,7 @@ plot(height, sat_math,
      xlab = "Height (in)",
      ylab = "SAT Math Score",
      main = "SAT Math Score vs Height (in)")
+
 ```
 
 b) State the null and alternative hypotheses using symbols
@@ -222,42 +241,50 @@ b) State the null and alternative hypotheses using symbols
 c) Fit the regression model with `MathSAT` as the outcome, and `Height` as the predictor. Extract the slope coefficient by using the `coef()` function, and selecting the second value (e.g., `coef(my_model)[2]`).
 
 ```{r}
+
 sat_model <- lm(sat_math ~ height)
 obs_sat_coef <- coef(sat_model)
 obs_sat_slope <- obs_sat_coef[2]
 obs_sat_slope
+
 ```
 
 d) Create a null distribution by using the `do_it` function. The approach you will want to take is to fit a regression model inside the `do_it` call (maybe call it `curr_model`), and you will use `MathSAT` as the outcome, and a shuffled `Height` as the predictor. You can shuffle the `Height` variable using the `shuffle()` function. Extract the slope coefficient after fitting each model.
 
 ```{r}
+
 null_dist_sat <- do_it(10000) * {
   curr_model <- lm(sat_math ~ shuffle(height))
   coef(curr_model)[2]
 }
+
 ```
 
 e) Plot a histogram of your null distribution, and add a red vertical line at the observed slope
 
 ```{r}
+
 hist(null_dist_sat,
      xlab = "Slope (shuffled data)",
      main = "Null Distribution of Slope")
 abline(v = obs_sat_slope, col = "red")
+
 ```
 
 f) Calculate the p-value by seeing the proportion of null values that are more extreme than the one you observed.
 
 ```{r}
+
 sat_pval <- ptail(obs_sat_slope, null_dist_sat, lower.tail = TRUE)
 sat_pval
+
 ```
 
 g) State your conclusion.
 
-**Since our p-value (`r round(sat_pval, 3)`) is greater than 0.05, we fail to reject the null hypothesis. We therefore do not have evidence that taller students score worse on the SAT math section.**
+**Since our p-value (`0.8393`) is greater than 0.05, we fail to reject the null hypothesis. We therefore do not have evidence that taller students score worse on the SAT math section.**
 
-**Notice that the observed slope (`r round(obs_sat_slope, 3)`) is positive, while our alternative hypothesis predicts a negative slope. A lower-tail test can never find evidence for $H_A$ when the observed slope points the other way, so the large p-value is expected here.**
+**Notice that the observed slope (`0.8634918`) is positive, while our alternative hypothesis predicts a negative slope. A lower-tail test can never find evidence for $H_A$ when the observed slope points the other way, so the large p-value is expected here.**
 
 
 
@@ -279,47 +306,57 @@ $\\$
 In this next exercise, we will predict arm span from both height and foot length. A study collected a sample of high school students and measured their arm span, height, and foot length. The data set is called `PASeniors`, and it is located in the `Lock5Data` library.
 
 ```{r}
+
 data(PASeniors)
 cPASeniors <- na.omit(PASeniors)
+
 ```
 
 1) Fit a simple linear regression model to predict arm span from height. See the outputs using the `summary()` function.
 
 ```{r}
+
 # fit a simple linear regression to predict arm span from height
 Armspan <- cPASeniors$Armspan
 Height <- cPASeniors$Height
 
 arm_height_mod <- lm(Armspan ~ Height)
 summary(arm_height_mod)
+
 ```
 
 2) Fit a simple linear regression model to predict arm span from foot length.
 
 ```{r}
+
 # fit a simple linear regression to predict arm span from foot length
 Foot <- cPASeniors$Foot
 
 arm_foot_mod <- lm(Armspan ~ Foot)
 summary(arm_foot_mod)
+
 ```
 
-```{r, include = FALSE}
+```{r}
+
 h_slope <- coef(arm_height_mod)["Height"]
+h_slope
 f_slope <- coef(arm_foot_mod)["Foot"]
+f_slope
 h_se <- summary(arm_height_mod)$sigma
 f_se <- summary(arm_foot_mod)$sigma
 h_r2 <- 100 * summary(arm_height_mod)$r.squared
 f_r2 <- 100 * summary(arm_foot_mod)$r.squared
+
 ```
 
 3) Let's now compare the two models that we fit in parts 1) and 2).
 
-a) **Foot ($b_1$ = `r round(f_slope, 3)`) has a larger slope than Height ($b_1$ = `r round(h_slope, 3)`).**
+a) **Foot ($b_1$ = `3.230306 `) has a larger slope than Height ($b_1$ = `1.0498`).**
 
-b) **Height ($s_e$ = `r round(h_se, 3)`) has a smaller standard deviation of error than Foot ($s_e$ = `r round(f_se, 3)`).**
+b) **Height ($s_e$ = `7.893`) has a smaller standard deviation of error than Foot ($s_e$ = `10.631`).**
 
-c) **Height, with $R^2$ = `r round(h_r2, 1)`%, explains more of the variability in arm span than Foot, with $R^2$ = `r round(f_r2, 1)`%.**
+c) **Height, with $R^2$ = `65.22`%, explains more of the variability in arm span than Foot, with $R^2$ = `37%`**.
 
 d) **Both the smaller standard deviation of error in (b) and the larger $R^2$ in (c) indicate that Height is more effective than Foot for predicting arm span. The larger slope for Foot in (a) does not mean Foot is the better predictor. Height and foot length are measured on very different scales (a one-centimeter change in foot length is a much bigger change, relative to typical foot sizes, than a one-centimeter change in height), so the raw slopes can't be compared directly.**
 
@@ -331,25 +368,31 @@ arm_foot_height_mod <- lm(Armspan ~ Height + Foot)
 summary(arm_foot_height_mod)
 ```
 
-```{r, include = FALSE}
+```{r}
+
 b <- coef(arm_foot_height_mod)
 p_vals <- coef(summary(arm_foot_height_mod))[, "Pr(>|t|)"]
 multi_r2 <- 100 * summary(arm_foot_height_mod)$r.squared
 pred_arm <- predict(arm_foot_height_mod,
                     newdata = data.frame(Height = 180, Foot = 26))
+
 ```
 
 a) **The fitted model is**
 
-$$\widehat{\text{Armspan}} = `r round(b[1], 3)` + `r round(b[2], 4)` \cdot \text{Height} + `r round(b[3], 4)` \cdot \text{Foot}$$
+$$\widehat{\text{Armspan}} = -7.893 + 0.931 \cdot \text{Height} + 0.737 \cdot \text{Foot}$$
 
 **For a student with Height = 180 and Foot = 26, the predicted arm span is**
 
-$$\widehat{\text{Armspan}} = `r round(b[1], 3)` + `r round(b[2], 4)` \cdot 180 + `r round(b[3], 4)` \cdot 26 = `r round(pred_arm, 2)`$$
+$$\widehat{\text{Armspan}} = -7.893 + 0.931 \cdot \text{180} + 0.737 \cdot \text{26}=178.849 $$
 
-**Note that in the multiple regression, the coefficient for Foot (`r round(b[3], 3)`) is much smaller than in the simple regression of part 2 (`r round(f_slope, 3)`). Height and foot length are related, so once Height is in the model, Foot has less additional information to contribute.**
 
-b) **The p-values for the individual t-tests are `r signif(p_vals["Height"], 3)` for Height and `r signif(p_vals["Foot"], 3)` for Foot. Both are below 0.05, so we have evidence that both Height and Foot are useful predictors of arm span in this model.**
+**Note that in the multiple regression, the coefficient for Foot  is much smaller than in the simple regression of part 2 . Height and foot length are related, so once Height is in the model, Foot has less additional information to contribute.**
 
-c) **The output shows $R^2$ = `r round(multi_r2, 2)`%, so the model based on Height and Foot explains `r round(multi_r2, 2)`% of the variability in the arm span measurements for these students. This is only slightly more than the `r round(h_r2, 2)`% explained by Height alone, so adding Foot improves the model only a little.**
+b) **The p-values for the individual t-tests are below 0.05, so we have evidence that both Height and Foot are useful predictors of arm span in this model.**
+
+c) **The output shows $R^2$ = `66.32%`, the model based on Height and Foot explains `66.32%` of the variability in the arm span measurements for these students. This is only slightly more than the `065.22%` explained by Height alone, so adding Foot improves the model only a little.**
+
+
+
 
