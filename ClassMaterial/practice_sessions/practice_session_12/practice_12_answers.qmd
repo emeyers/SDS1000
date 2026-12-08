@@ -175,7 +175,7 @@ country_p_one <- country_p_two / 2
 
 ```
 
-**The first thing to check is which test each p-value belongs to. The p-value that `summary()` reports (`r round(0.1544)`) is for a two-sided test ($H_A: \beta_1 \neq 0$), but our alternative is one-sided ($H_A: \beta_1 > 0$). Since the observed slope is in the direction of $H_A$, the comparable one-sided p-value is half of that: `0.1054 / 2 = 0.05172` . This accounts for most of the disagreement.**
+**The first thing to check is which test each p-value belongs to. The p-value that `summary()` reports is :`0.1544` for a two-sided test ($H_A: \beta_1 \neq 0$), but our alternative is one-sided ($H_A: \beta_1 > 0$). Since the observed slope is in the direction of $H_A$, the comparable one-sided p-value is half of that: `0.1054 / 2 = 0.05172` . This accounts for most of the disagreement.**
 
 **A smaller gap remains between `0.05172` and our permutation p-value of `0.0164`. The sample size here is very small ($n = 10$), so the two methods can give noticeably different answers, and neither result is very trustworthy. We should obtain a larger sample before running this analysis again.**
 
@@ -286,6 +286,10 @@ g) State your conclusion.
 
 **Notice that the observed slope (`0.8634918`) is positive, while our alternative hypothesis predicts a negative slope. A lower-tail test can never find evidence for $H_A$ when the observed slope points the other way, so the large p-value is expected here.**
 
+
+```{r}
+summary(sat_model )
+```
 
 
 $\\$
