@@ -1,0 +1,90 @@
+---
+title: "Class 26 notes and code"
+format: pdf
+editor: source
+editor_options: 
+  chunk_output_type: console
+---
+
+
+
+
+# Multiple linear regression 
+
+
+In multiple linear regression, we have more than one explanatory variable. The
+model can be written as:
+$$y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + ... + \beta_k x_k + \epsilon$$
+
+Where:
+
+- $y$ is the response variable
+- $x_1, x_2, ..., x_k$ are the explanatory variables
+- $\beta_0$ is the intercept
+- $\beta_1, \beta_2, ..., \beta_k$ are the coefficients
+- $\epsilon$ is the error term (i.e., what can't be explained by the linear equation)
+
+
+We can fit multiple linear regression models in R using the `lm()` function,
+just like we did for simple linear regression. We just need to include multiple
+explanatory variables in the formula.
+
+
+Let's use the `FirstYearGPA.rda` dataset that contains data on 219 first-year college
+students. We will try to predict their GPA from the following variables: 
+
+- High school GPA (HSGPA)
+- SAT verbal scores (SATV)
+- Number of humanities credits (HU)
+
+
+
+```{r multiple_linear_regression}
+
+# load the data
+load("FirstYearGPA.rda")
+
+
+# fit the multiple linear regression model
+multi_lm <- lm(GPA ~ HSGPA + SATV + HU, data = FirstYearGPA)
+
+# summarize the model
+summary(multi_lm)
+
+```
+
+
+The summary output will show us the coefficients for each explanatory variable,
+along with their standard errors, t-values, and p-values. We can use this
+information to assess the significance of each variable in the model.
+
+
+
+Question: Which of the explanatory variables are statistically significant
+predictors of first-year GPA? How can we interpret the coefficient for high
+school GPA (HSGPA)?
+
+
+Answer: All three explanatory variables are statistically significant
+predictors: the p-values for HSGPA ($7.7 \times 10^{-10}$), SATV (0.0007), and
+HU ($1.8 \times 10^{-5}$) are all much smaller than 0.05.
+
+The coefficient for HSGPA is $b_1 = 0.466$. In multiple regression, each
+coefficient is interpreted *holding the other explanatory variables constant*.
+So, for two students with the same SAT verbal score and the same number of
+humanities credits, the student whose high school GPA is 1 point higher is
+predicted to have a first-year college GPA that is about 0.47 points higher.
+
+
+
+$\\$
+
+
+
+To learn more about multiple regression, take additional statistics classes (e.g.
+S&DS 2300: Data Exploration and Analysis)!
+
+
+
+
+
